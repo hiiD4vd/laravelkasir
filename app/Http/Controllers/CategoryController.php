@@ -9,9 +9,10 @@ class CategoryController extends Controller
 {
     public function index()
     {
-        $categories = Category::orderBy('nama') -> get();
+        $categories = Category::withTrashed()->get();
         return view('categories.index', compact('categories'));
     }
+
 
     public function create()
     {
@@ -49,5 +50,12 @@ class CategoryController extends Controller
     {
         $category->delete();
         return redirect()->route('categories.index')->with('success', 'Category deleted successfully.');
+    }
+
+    public function restore($id)
+    {
+        $category = Category::withTrashed()->findOrFail($id);
+        $category->restore();
+        return redirect()->route('categories.index')->with('success', 'Category restored successfully.');
     }
 }

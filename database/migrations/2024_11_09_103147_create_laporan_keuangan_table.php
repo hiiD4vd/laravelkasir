@@ -16,7 +16,9 @@ return new class extends Migration
             $table->decimal('total_pendapatan', 15, 2);
             $table->decimal('total_pengeluaran', 15, 2);
             $table->decimal('laba_bersih', 15, 2);
-            $table->date('tanggal');
+            $table->date('tanggal_mulai')->nullable()->after('id');
+            $table->date('tanggal_akhir')->nullable()->after('tanggal_mulai');
+            $table->enum('periode', ['mingguan', 'bulanan'])->after('tanggal_akhir')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

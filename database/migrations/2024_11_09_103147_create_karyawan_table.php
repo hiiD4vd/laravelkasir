@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('jabatan');
             $table->string('email')->unique();
             $table->string('telepon', 15)->nullable();
+            $table->string('foto')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

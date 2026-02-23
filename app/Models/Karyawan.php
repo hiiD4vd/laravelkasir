@@ -9,13 +9,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Karyawan extends Model
 {
     use HasFactory, SoftDeletes;
-
     protected $table = 'karyawan';
-
     protected $fillable = [
         'nama',
         'jabatan',
         'email',
         'telepon',
+        'foto',
     ];
 }

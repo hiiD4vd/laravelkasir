@@ -43,7 +43,11 @@ Route::middleware('auth')->group(function () {
 
     // Laporan keuangan
     Route::get('/laporankeuangan', [LaporanKeuanganController::class, 'index'])->name('laporan.keuangan');
-
+    Route::get('/create', [LaporanKeuanganController::class, 'create'])->name('laporan.create');
+    Route::post('/', [LaporanKeuanganController::class, 'store'])->name('laporan.keuangan.store');
+    Route::delete('/laporan-keuangan/{id}', [LaporanKeuanganController::class, 'destroy'])->name('laporan-keuangan.destroy');
+    Route::post('/laporan-keuangan/restore/{id}', [LaporanKeuanganController::class, 'restore'])->name('laporan-keuangan.restore');
+    Route::delete('/laporan-keuangan/permanen/{id}', [LaporanKeuanganController::class, 'forceDelete'])->name('laporan-keuangan.forceDelete');
     // Product routes
     Route::get('/products/deleted', [ProductController::class, 'deleted'])->name('products.deleted');
     Route::patch('/products/{id}/restore', [ProductController::class, 'restore'])->name('products.restore');
@@ -51,7 +55,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('products', ProductController::class);
 
     // Category routes
+    Route::get('/categories/{id}/restore', [CategoryController::class, 'restore'])->name('categories.restore');
     Route::resource('categories', CategoryController::class);
+    Route::post('karyawan/{id}/restore', [KaryawanController::class, 'restore'])->name('karyawan.restore');
     Route::resource('karyawan', KaryawanController::class);
 
     // Transaction routes

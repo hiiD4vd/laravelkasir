@@ -35,8 +35,12 @@ class TransactionController extends Controller
 
     public function store(Request $request)
     {
-        Log::info('Data yang diterima: ', $request->all());
-
+        // Decode JSON `products` field
+        $request->merge([
+            'products' => json_decode($request->input('products'), true),
+        ]);
+    
+        // Validasi data
         $validated = $request->validate([
             'id_user' => 'required|exists:users,id',
             'total' => 'required|numeric',
@@ -47,29 +51,23 @@ class TransactionController extends Controller
             'products.*.subtotal' => 'required|numeric',
             'tema_diskon' => 'nullable|string',
         ]);
-
-
+    
         DB::beginTransaction();
-
+    
         try {
-
+            // Buat transaksi
             $transaction = Transaction::create([
                 'users_id' => $validated['id_user'],
                 'total' => $validated['total'],
                 'tema_diskon' => $request->tema_diskon,
             ]);
-
-
+    
+            // Tambahkan detail transaksi
             foreach ($validated['products'] as $product) {
-                Log::info('Menyimpan produk ke detail transaksi: ', $product);
-
-
                 $productModel = Product::find($product['id']);
                 if ($productModel && $productModel->stock >= $product['quantity']) {
-
                     $productModel->decrement('stock', $product['quantity']);
-
-
+    
                     $transaction->details()->create([
                         'product_id' => $product['id'],
                         'quantity' => $product['quantity'],
@@ -77,30 +75,29 @@ class TransactionController extends Controller
                         'subtotal' => $product['subtotal'],
                     ]);
                 } else {
-
                     throw new \Exception('Stok produk ' . ($productModel->name ?? 'tidak diketahui') . ' tidak cukup.');
                 }
             }
-
+    
+            // Buat resi
             $receipt = Receipt::create([
                 'transaction_id' => $transaction->id,
                 'receipt_code' => 'REC-' . strtoupper(uniqid()),
                 'printed_at' => now(),
             ]);
-
+    
             DB::commit();
-
+    
             return redirect()->route('receipt.print', ['transaction' => $transaction->id])
                 ->with('success', 'Transaksi berhasil dibuat. Silakan cetak resi.');
         } catch (\Exception $e) {
-
             DB::rollBack();
-
             Log::error('Error saat menyimpan transaksi: ' . $e->getMessage());
-
+    
             return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
+    
 
 
     public function printReceipt($transactionId)
